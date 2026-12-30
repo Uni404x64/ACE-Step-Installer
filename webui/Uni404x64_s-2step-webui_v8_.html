@@ -672,7 +672,26 @@ input[type=number]::-webkit-inner-spin-button { opacity: 0.3; }
   font-size: 0.68rem; color: var(--text3);
   font-family: 'JetBrains Mono', monospace;
 }
-audio { width: 100%; height: 36px; border-radius: 6px; outline: none; }
+audio { display: none; } /* Chrome's own player sometimes collapses while the panel slides, so the UI draws its own */
+.player {
+  display: flex; align-items: center; gap: 9px;
+  height: 40px; padding: 0 10px 0 5px; margin-top: 6px;
+  background: var(--input-bg); border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm); cursor: default;
+}
+.player-btn {
+  flex: 0 0 30px; height: 30px; border: none; border-radius: 50%;
+  background: var(--accent); color: #000; font-size: 12px; line-height: 30px;
+  text-align: center; cursor: pointer; text-shadow: none; padding: 0;
+}
+.player-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.player-time {
+  flex: 0 0 auto; min-width: 74px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; color: var(--text2); white-space: nowrap;
+}
+.player input[type=range] { min-width: 0; cursor: pointer; }
+.player-seek { flex: 1 1 60px; }
+.player .player-vol { flex: 0 0 48px; width: 48px; }
 .dl-btn {
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 6px; padding: 5px 12px;
@@ -921,8 +940,8 @@ input[type=range]::-webkit-slider-thumb {
 }
 .wave-handle {
   position: absolute; top: 0; bottom: 0;
-  width: 12px; cursor: ew-resize;
-  z-index: 10;
+  width: 26px; cursor: ew-resize;
+  z-index: 10; pointer-events: auto; touch-action: none;
 }
 .wave-handle::after {
   content: ''; position: absolute;
@@ -937,8 +956,12 @@ input[type=range]::-webkit-slider-thumb {
   background: #fff;
   box-shadow: 0 0 14px var(--accent);
 }
-.wave-handle-left { left: 0; }
-.wave-handle-right { right: 0; }
+.wave-handle-left { left: -14px; }
+.wave-handle-right { right: -14px; }
+.wave-cursor {
+  position: absolute; top: 0; bottom: 0; width: 2px; left: 0;
+  background: #fff; pointer-events: none; display: none;
+}
 
 /* Region time display */
 .region-info {
@@ -1163,12 +1186,6 @@ input[type=range]::-webkit-slider-thumb {
 }
 .byob-restore-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
 
-/* ═══ V8: AUDIO PLAYHEAD COLOR ═══ */
-audio::-webkit-media-controls-current-time-display,
-audio::-webkit-media-controls-time-remaining-display {
-  color: var(--accent);
-}
-
 </style>
 </head>
 <body>
@@ -1266,7 +1283,7 @@ audio::-webkit-media-controls-time-remaining-display {
            - accent = UI highlights, buttons, active states
            - bg = page background (MUST be very dark, near-black)
            Pick colors that represent YOUR brand/identity. -->
-      <div class="theme-swatch" style="background:linear-gradient(135deg,#0a0a0a,#111);border-style:dashed;opacity:0.5" data-theme="grok" title="Grok — paste to Grok to fill in"></div>
+      <div class="theme-swatch" style="background:linear-gradient(135deg,#0a0a0a,#111);border-style:dashed;opacity:0.5;display:none" data-theme="grok" title="Grok — paste to Grok to fill in"></div>
       <!-- GEMINI: You are filling in YOUR theme for a dark music generation UI.
            Return ONLY this JSON object with your hex colors. Do NOT return HTML or anything else.
            Format: { rain: '#hex', accent: '#hex', bg: '#hex' }
@@ -1274,7 +1291,7 @@ audio::-webkit-media-controls-time-remaining-display {
            - accent = UI highlights, buttons, active states
            - bg = page background (MUST be very dark, near-black)
            Pick colors that represent YOUR brand/identity. -->
-      <div class="theme-swatch" style="background:linear-gradient(135deg,#0a0a0a,#111);border-style:dashed;opacity:0.5" data-theme="gemini" title="Gemini — paste to Gemini to fill in"></div>
+      <div class="theme-swatch" style="background:linear-gradient(135deg,#0a0a0a,#111);border-style:dashed;opacity:0.5;display:none" data-theme="gemini" title="Gemini — paste to Gemini to fill in"></div>
       <div class="theme-swatch" style="background:linear-gradient(135deg,#000d0f,#001a14)" data-theme="sonnet" title="Sonnet's Pick — Bioluminescence"></div>
       <div class="theme-swatch" style="background:linear-gradient(135deg,#08050a,#1a0f05)" data-theme="opus" title="Opus"></div>
       <div class="theme-swatch byob-swatch" title="Bring Your Own — paste a theme or copy the spec" onclick="toggleByobTheme()">+</div>
@@ -1449,11 +1466,11 @@ audio::-webkit-media-controls-time-remaining-display {
         </select>
       </div>
       <div class="setting-group">
-        <div class="setting-label">Key</div>
+        <div class="setting-label">Key <button class="dice-btn" onclick="$('keyScale').value='';saveAllSettings()" title="Clear for auto">&#x1F3B2;</button></div>
         <input type="text" id="keyScale" placeholder="e.g. C major" data-persist>
       </div>
       <div class="setting-group">
-        <div class="setting-label">Time Sig</div>
+        <div class="setting-label">Time Sig <button class="dice-btn" onclick="$('timeSig').value='';saveAllSettings()" title="Clear for auto">&#x1F3B2;</button></div>
         <input type="text" id="timeSig" placeholder="e.g. 4/4" data-persist>
       </div>
     </div>
@@ -1535,6 +1552,7 @@ audio::-webkit-media-controls-time-remaining-display {
         <div class="wave-handle wave-handle-left" id="handleLeft"></div>
         <div class="wave-handle wave-handle-right" id="handleRight"></div>
       </div>
+      <div class="wave-cursor" id="waveCursor"></div>
     </div>
 
     <!-- Region Info -->
@@ -1542,6 +1560,11 @@ audio::-webkit-media-controls-time-remaining-display {
       <span class="region-time" id="regionStart">Start: 0.0s</span>
       <span class="region-duration" id="regionDur">Selected: 0.0s</span>
       <span class="region-time" id="regionEnd">End: 0.0s</span>
+    </div>
+    <div id="repaintPlay" style="display:none;gap:8px;margin-bottom:12px">
+      <button class="fmt-btn" onclick="playRepaint(true)">▶ Play region</button>
+      <button class="fmt-btn" onclick="playRepaint(false)">▶ Play all</button>
+      <button class="fmt-btn" onclick="stopRepaint()">■ Stop</button>
     </div>
 
     <!-- What to repaint with -->
@@ -1633,6 +1656,8 @@ const LS = k => 'ace4_' + k;
 
 let genState = 'idle';
 let pollTimer = null;
+let pollRun = 0;
+let serverProgress = 0, serverStage = '';
 let genStartTime = 0;
 let timerInterval = null;
 let rainSpeed = 50;
@@ -2402,13 +2427,13 @@ async function formatInput() {
   setStatus('Formatting via LLM...');
   try {
     const r = await fetch(BASE() + '/format_input', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: $('promptArea').value, lyrics: $('lyricsArea').value,
-        param_obj: { bpm: parseInt($('bpm').value) || undefined, duration: parseInt($('duration').value) || undefined, key_scale: $('keyScale').value || undefined, time_signature: $('timeSig').value || undefined, language: $('vocalLang').value || undefined } }) });
+      body: JSON.stringify({ prompt: promptEl().value, lyrics: lyricsEl().value,
+        param_obj: { bpm: parseInt($('bpm').value) || undefined, duration: parseInt($('duration').value) || undefined, key_scale: $('keyScale').value || undefined, time_signature: timeSigValue() || undefined, language: $('vocalLang').value || undefined } }) });
     const j = await r.json();
     if (j.code !== 200 || j.error) { setStatus('Format failed: ' + (j.error || 'unknown'), 'err'); return; }
     const d = j.data;
-    if (d.caption) $('promptArea').value = d.caption;
-    if (d.lyrics) $('lyricsArea').value = d.lyrics;
+    if (d.caption) promptEl().value = d.caption;
+    if (d.lyrics) lyricsEl().value = d.lyrics;
     if (d.bpm) $('bpm').value = d.bpm;
     if (d.duration) $('duration').value = d.duration;
     if (d.key_scale) $('keyScale').value = d.key_scale;
@@ -2443,8 +2468,8 @@ function toggleByob() {
 function byobCopy() {
   // Build current settings snapshot
   const current = {
-    prompt: $('promptArea').value || '(empty)',
-    lyrics: $('lyricsArea').value || '(empty)',
+    prompt: promptEl().value || '(empty)',
+    lyrics: lyricsEl().value || '(empty)',
     active_tags: getActiveTagString() || '(none selected)',
     bpm: $('bpm').value || 'auto',
     duration: $('duration').value || '60',
@@ -2453,7 +2478,7 @@ function byobCopy() {
     guidance_scale: $('guidanceScale').value || '7.0',
     batch_size: $('batchSize').value || '1',
     audio_format: $('audioFormat').value || 'mp3',
-    task_type: $('taskType').value || 'text2music',
+    task_type: currentMode,
     vocal_language: $('vocalLang').value || 'en',
     key_scale: $('keyScale').value || '',
     time_signature: $('timeSig').value || '',
@@ -2472,7 +2497,7 @@ PARAMETER REFERENCE:
 - guidance_scale (number, 0-30): How strictly to follow the prompt. 5-7 is balanced, 10+ is very literal.
 - batch_size (number, 1-8): Number of variations to generate. More = more VRAM.
 - audio_format (string): "mp3", "wav", or "flac"
-- task_type (string): "text2music" (default), "cover", "repaint", "lego", "extract", "complete"
+- task_type (string): "text2music" (default), "cover", "repaint", "extend" (the last three need a track the user uploads)
 - vocal_language (string): "en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "unknown" (auto)
 - key_scale (string): Musical key, e.g. "C major", "A minor", "F# diminished"
 - time_signature (string): e.g. "4/4", "3/4", "6/8"
@@ -2516,6 +2541,8 @@ function byobApply() {
     // Strip markdown code fences if present
     let cleaned = raw;
     cleaned = cleaned.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?\s*```\s*$/i, '');
+    const a = cleaned.indexOf('{'), z = cleaned.lastIndexOf('}');
+    if (a >= 0 && z > a) cleaned = cleaned.slice(a, z + 1);
     config = JSON.parse(cleaned);
   } catch (e) {
     // V8: Track attempts for progressive humor
@@ -2532,8 +2559,6 @@ function byobApply() {
   // Apply each field
   let applied = 0;
 
-  if (config.prompt) { $('promptArea').value = config.prompt; applied++; }
-  if (config.lyrics !== undefined) { $('lyricsArea').value = config.lyrics; applied++; }
   if (config.tags) {
     // Parse tags — handle both array ["rock","pop"] and string "rock, pop" formats
     const rawTags = Array.isArray(config.tags) ? config.tags : config.tags.split(',');
@@ -2555,11 +2580,17 @@ function byobApply() {
   if (config.guidance_scale != null) { $('guidanceScale').value = config.guidance_scale; applied++; }
   if (config.batch_size != null) { $('batchSize').value = config.batch_size; applied++; }
   if (config.audio_format) { try { $('audioFormat').value = config.audio_format; applied++; } catch {} }
-  if (config.task_type) { try { $('taskType').value = config.task_type; applied++; } catch {} }
+  const byobMode = { text2music: 'text2music', repaint: 'repaint', cover: 'cover', extend: 'extend', complete: 'extend' }[config.task_type];
+  if (byobMode) { switchMode(byobMode); applied++; }
   if (config.vocal_language) { try { $('vocalLang').value = config.vocal_language; applied++; } catch {} }
   if (config.key_scale) { $('keyScale').value = config.key_scale; applied++; }
   if (config.time_signature) { $('timeSig').value = config.time_signature; applied++; }
 
+  // After the mode is set, so they land in the boxes on screen
+  if (config.prompt) { promptEl().value = config.prompt; applied++; }
+  if (config.lyrics != null) { lyricsEl().value = config.lyrics; applied++; }
+
+  window._byobAttempts = 0;
   saveAllSettings();
   showToast('✅ Applied ' + applied + ' settings from your AI!', 'ok');
 
@@ -2579,6 +2610,9 @@ function byobApply() {
    MODE SWITCHING
    ═══════════════════════════════════════════════════════════════ */
 let currentMode = 'text2music';
+const MODE_LABELS = { text2music: 'Generate Music', repaint: 'Repaint Region', cover: 'Generate Cover', extend: 'Extend Track' };
+const promptEl = () => $({ repaint: 'repaintPrompt', cover: 'coverPrompt', extend: 'extendPrompt' }[currentMode] || 'promptArea');
+const lyricsEl = () => $({ repaint: 'repaintLyrics', cover: 'coverLyrics', extend: 'extendLyrics' }[currentMode] || 'lyricsArea');
 
 function switchMode(mode) {
   currentMode = mode;
@@ -2598,9 +2632,8 @@ function switchMode(mode) {
   $('taskType').value = taskMap[mode] || mode;
 
   // Update generate button text
-  const labels = { text2music: 'Generate Music', repaint: 'Repaint Region', cover: 'Generate Cover', extend: 'Extend Track' };
-  if (genState === 'idle' || genState === 'error') {
-    $('genBtn').textContent = labels[mode] || 'Generate';
+  if (genState !== 'submitting' && genState !== 'generating') {
+    $('genBtn').textContent = MODE_LABELS[mode] || 'Generate';
   }
 
   saveAllSettings();
@@ -2625,6 +2658,7 @@ function getAudioCtx() {
 
 function handleRepaintFile(file) {
   if (!file) return;
+  stopRepaint();
   repaintAudioFile = file;
   updateDropzoneUI('repaintDrop', file.name);
 
@@ -2638,6 +2672,7 @@ function handleRepaintFile(file) {
       initRegion();
       $('waveWrap').classList.add('visible');
       $('regionInfo').style.display = 'flex';
+      $('repaintPlay').style.display = 'flex';
     }, () => {
       showToast('❌ Could not decode audio file', 'error');
     });
@@ -2680,6 +2715,8 @@ function clearDropzone(dropId) {
     $('repaintFileInput').value = '';
     $('waveWrap').classList.remove('visible');
     $('regionInfo').style.display = 'none';
+    $('repaintPlay').style.display = 'none';
+    stopRepaint();
     dz.innerHTML = '<div class="dropzone-icon">🎵</div><div class="dropzone-text">Drop an audio file here or click to browse</div><div class="dropzone-hint">MP3, WAV, FLAC — the track you want to edit</div>';
   } else if (dropId === 'coverDrop') {
     coverAudioFile = null;
@@ -2804,7 +2841,36 @@ function updateRegionUI() {
   }
 }
 
+// Listen to the uploaded track before repainting it
+let repaintSrc = null, repaintRAF = null;
+function playRepaint(regionOnly) {
+  if (!repaintAudioBuffer) return;
+  stopRepaint();
+  document.querySelectorAll('audio').forEach(a => a.pause());
+  const ac = getAudioCtx(); ac.resume();
+  const from = regionOnly ? regionStart * repaintAudioDuration : 0;
+  const to = regionOnly ? regionEnd * repaintAudioDuration : repaintAudioDuration;
+  const src = repaintSrc = ac.createBufferSource();
+  src.buffer = repaintAudioBuffer; src.connect(ac.destination);
+  src.onended = () => { if (repaintSrc === src) stopRepaint(); };
+  const t0 = ac.currentTime; src.start(0, from, to - from);
+  const cur = $('waveCursor'); cur.style.display = 'block';
+  (function step() {
+    cur.style.left = ((from + ac.currentTime - t0) / repaintAudioDuration * 100) + '%';
+    repaintRAF = requestAnimationFrame(step);
+  })();
+}
+function stopRepaint() {
+  const src = repaintSrc; repaintSrc = null;
+  if (src) try { src.stop(); } catch {}
+  cancelAnimationFrame(repaintRAF);
+  $('waveCursor').style.display = 'none';
+}
+
+let handleDragReady = false;
 function setupHandleDrag() {
+  if (handleDragReady) return; // once per page, not once per file
+  handleDragReady = true;
   const wrap = $('waveWrap');
   const leftHandle = $('handleLeft');
   const rightHandle = $('handleRight');
@@ -2867,6 +2933,9 @@ window.addEventListener('resize', () => {
 /* ═══════════════════════════════════════════════════════════════
    GENERATE (multi-mode)
    ═══════════════════════════════════════════════════════════════ */
+// ACE-Step takes the beats per bar (2, 3, 4 or 6), so "4/4" is sent as "4"
+function timeSigValue() { const m = $('timeSig').value.match(/^\s*([2346])\b/); return m ? m[1] : ''; }
+
 function generate() {
   const sv = parseInt($('seed').value), bv = parseInt($('bpm').value);
 
@@ -2884,7 +2953,7 @@ function generate() {
     batch_size: parseInt($('batchSize').value) || 1,
     audio_format: $('audioFormat').value,
     vocal_language: $('vocalLang').value,
-    key_scale: $('keyScale').value || '', time_signature: $('timeSig').value || '',
+    key_scale: $('keyScale').value || '', time_signature: timeSigValue(),
     // V8: LM params
     lm_temperature: parseFloat($('lmTemp') ? $('lmTemp').value : 0.85),
     lm_top_p: parseFloat($('lmTopP') ? $('lmTopP').value : 0.9),
@@ -2946,11 +3015,17 @@ function generate() {
       setStatus('Unknown mode: ' + currentMode, 'err'); return;
   }
 
+  // Blank Duration means auto: let the model pick
+  if (currentMode === 'text2music' && !$('duration').value) delete body.audio_duration;
   Object.keys(body).forEach(k => { if (body[k] === undefined) delete body[k]; });
-  submitJob(body, audioFile);
+  submitJob(body, audioFile, {
+    mode: currentMode, tags: [...activeTags], prompt: promptEl().value,
+    duration: $('duration').value, timeSig: $('timeSig').value,
+  });
 }
 
-async function submitJob(body, audioFile) {
+async function submitJob(body, audioFile, ui) {
+  const run = ++pollRun;
   setGenState('submitting');
   try {
     let res;
@@ -2974,17 +3049,20 @@ async function submitJob(body, audioFile) {
     const j = await res.json();
     const taskId = j.data && j.data.task_id;
     if (!taskId) throw new Error('No task_id returned');
+    if (run !== pollRun) return;
     setGenState('generating');
     setStatus('Queued — pos ' + (j.data.queue_position || '?'));
-    pollForResult(taskId, body);
-  } catch (err) { setStatus('Error: ' + err.message, 'err'); setGenState('error'); }
+    pollForResult(taskId, body, ui);
+  } catch (err) { if (run !== pollRun) return; setStatus('Error: ' + err.message, 'err'); setGenState('error'); }
 }
 
 /* ═══════════════════════════════════════════════════════════════
    POLL FOR RESULT
    ═══════════════════════════════════════════════════════════════ */
-function pollForResult(taskId, genParams) {
+function pollForResult(taskId, genParams, ui) {
   if (pollTimer) clearTimeout(pollTimer);
+  const myRun = ++pollRun; // a cancelled run must not come back
+  serverProgress = 0; serverStage = '';
   let attempts = 0;
 
   // Adaptive polling: fast at first (2s), slows to 6s for long generations
@@ -2999,6 +3077,7 @@ function pollForResult(taskId, genParams) {
     attempts++;
     try {
       const res = await fetch(BASE() + '/query_result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task_id_list: [taskId] }) });
+      if (myRun !== pollRun) return;
       if (!res.ok) { if (attempts > 12) { setGenState('error'); setStatus('Server stopped responding', 'err'); return; } pollTimer = setTimeout(poll, getInterval()); return; }
       const j = await res.json();
       const items = j.data;
@@ -3006,11 +3085,16 @@ function pollForResult(taskId, genParams) {
       const item = items[0];
       if (attempts <= 3 || attempts % 10 === 0) console.log('[Poll #' + attempts + ' @ ' + getInterval() + 'ms] status=' + item.status, item);
       const st = Number(item.status);
-      if (st === 1) { setGenState('done'); setStatus('Complete!'); displayResults(item, genParams); setTimeout(() => setStatus('Ready'), 5000); return; }
+      if (st === 1) { setGenState('done'); setStatus('Complete!'); displayResults(item, genParams, ui); setTimeout(() => setStatus('Ready'), 5000); return; }
       if (st === 2) { setGenState('error'); setStatus('Failed: ' + (item.error || item.message || 'Generation failed'), 'err'); return; }
-      // st === 0 — still running
+      // st === 0 — still running: use the server's own progress when it sends one
+      try {
+        const r = typeof item.result === 'string' ? JSON.parse(item.result) : item.result;
+        if (r && r[0]) { serverProgress = Number(r[0].progress) || 0; serverStage = r[0].stage || ''; }
+      } catch {}
       pollTimer = setTimeout(poll, getInterval());
     } catch {
+      if (myRun !== pollRun) return;
       // ~20 min timeout at worst (sum of adaptive intervals)
       if (attempts > 250) { setGenState('error'); setStatus('Timed out. Server may be stuck — check terminal.', 'err'); return; }
       pollTimer = setTimeout(poll, getInterval());
@@ -3019,7 +3103,7 @@ function pollForResult(taskId, genParams) {
   pollTimer = setTimeout(poll, getInterval());
 }
 
-function cancelGeneration() { if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } setGenState('idle'); setStatus('Cancelled.'); }
+function cancelGeneration() { pollRun++; if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } setGenState('idle'); setStatus('Stopped waiting. The server may still finish this one.'); }
 
 /* ═══════════════════════════════════════════════════════════════
    GENERATION STATE
@@ -3040,7 +3124,7 @@ function setGenState(state) {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
   switch (state) {
     case 'idle':
-      btn.textContent = 'Generate Music';
+      btn.textContent = MODE_LABELS[currentMode];
       setProgress(0, 0);
       break;
     case 'submitting':
@@ -3071,7 +3155,7 @@ function setGenState(state) {
       }
       break;
     case 'error':
-      btn.textContent = 'Generate Music'; timer.className = '';
+      btn.textContent = MODE_LABELS[currentMode]; timer.className = '';
       setProgress(0, 0);
       break;
   }
@@ -3085,14 +3169,15 @@ function updateTimer() {
   else if (elapsed < 120) $('timerLabel').textContent = 'Still working — complex generations take time';
   else $('timerLabel').textContent = 'Taking a while — hang tight';
   // Progress bar creeps toward 90% asymptotically — never hits 100 until done
-  const pct = 15 + (75 * (1 - Math.exp(-elapsed / 90)));
+  const pct = serverProgress > 0 ? Math.min(99, serverProgress * 100) : 15 + (75 * (1 - Math.exp(-elapsed / 90)));
+  if (serverProgress > 0) $('timerLabel').textContent = Math.round(pct) + '%' + (serverStage ? ' - ' + serverStage : '');
   setProgress(pct, 1);
 }
 
 /* ═══════════════════════════════════════════════════════════════
    DISPLAY RESULTS — saves full params with each track
    ═══════════════════════════════════════════════════════════════ */
-function displayResults(item, genParams) {
+function displayResults(item, genParams, ui) {
   let audios = [];
   try { const parsed = typeof item.result === 'string' ? JSON.parse(item.result) : item.result; if (Array.isArray(parsed)) audios = parsed; } catch {}
   if (!audios.length) { setStatus('No audio in result.', 'err'); return; }
@@ -3102,10 +3187,7 @@ function displayResults(item, genParams) {
   countEl.textContent = audios.length; countEl.style.display = 'inline';
 
   const genInfo = audios[0].generation_info || '';
-  const promptUsed = (currentMode === 'text2music' ? $('promptArea').value
-    : currentMode === 'repaint' ? $('repaintPrompt').value
-    : currentMode === 'cover' ? $('coverPrompt').value
-    : $('extendPrompt').value).slice(0, 100);
+  const promptUsed = ((ui && (ui.prompt || ui.tags.join(', '))) || genParams.prompt || '').slice(0, 100);
   const timestamp = new Date().toLocaleString();
   const elapsed = genStartTime ? Math.floor((Date.now() - genStartTime) / 1000) : 0;
 
@@ -3123,8 +3205,8 @@ function displayResults(item, genParams) {
     card.className = 'audio-card';
     card.innerHTML =
       '<div class="audio-card-head"><div class="audio-card-title">Track ' + (i + 1) + '</div><div class="audio-card-meta">' + esc(parts.join(' · ')) + '</div></div>' +
-      '<audio controls preload="auto" src="' + esc(url) + '"></audio>' +
       '<button class="dl-btn" data-url="' + esc(url) + '" data-idx="' + (i + 1) + '" onclick="dlTrack(this)">↓ Download</button>';
+    card.querySelector('.dl-btn').before(makePlayer(url, 'auto'));
     container.appendChild(card);
 
     // Save to library with full generation params
@@ -3132,7 +3214,7 @@ function displayResults(item, genParams) {
       title: promptUsed || 'Untitled', url: url,
       meta: parts.join(' · '), timestamp: timestamp,
       trackNum: i + 1, totalTracks: audios.length,
-      params: genParams || {}, genTime: elapsed,
+      params: genParams || {}, ui: ui, genTime: elapsed,
       fav: false, metas: m,
     });
   });
@@ -3146,6 +3228,44 @@ function displayResults(item, genParams) {
 
   if (genInfo) { infoDiv.textContent = genInfo; infoDiv.style.display = 'block'; }
   else { infoDiv.style.display = 'none'; }
+}
+
+/* One player for the Output panel and the Library. Returns a box that holds the audio element. */
+function makePlayer(url, preload) {
+  const box = document.createElement('div'); box.className = 'player';
+  const audio = document.createElement('audio'); audio.preload = preload; audio.src = url;
+  const btn = document.createElement('button'); btn.className = 'player-btn'; btn.type = 'button';
+  const time = document.createElement('span'); time.className = 'player-time';
+  const seek = document.createElement('input'); seek.type = 'range'; seek.className = 'player-seek';
+  seek.min = 0; seek.max = 1000; seek.value = 0; seek.title = 'Position'; seek.setAttribute('aria-label', 'Position');
+  const vol = document.createElement('input'); vol.type = 'range'; vol.className = 'player-vol';
+  vol.min = 0; vol.max = 100; vol.title = 'Volume'; vol.setAttribute('aria-label', 'Volume');
+  const savedVol = localStorage.getItem(LS('volume'));
+  vol.value = savedVol === null ? 100 : savedVol; audio.volume = vol.value / 100;
+  const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  let dragging = false;
+  const draw = () => {
+    const d = isFinite(audio.duration) ? audio.duration : 0;
+    btn.textContent = audio.paused ? '▶' : '❚❚';
+    btn.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+    time.textContent = mmss(audio.currentTime) + ' / ' + (d ? mmss(d) : '-:--');
+    if (!dragging) seek.value = d ? audio.currentTime / d * 1000 : 0;
+  };
+  btn.onclick = e => {
+    e.stopPropagation();
+    if (audio.paused) audio.play().catch(err => setStatus('Cannot play: ' + err.message, 'err')); else audio.pause();
+  };
+  seek.oninput = () => { dragging = true; };
+  seek.onchange = () => { dragging = false; if (isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration; };
+  vol.oninput = () => { audio.volume = vol.value / 100; localStorage.setItem(LS('volume'), vol.value); };
+  audio.addEventListener('play', () => { // one song at a time
+    stopRepaint();
+    document.querySelectorAll('audio').forEach(a => { if (a !== audio) a.pause(); });
+  });
+  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(t => audio.addEventListener(t, draw));
+  audio.addEventListener('error', () => { time.textContent = 'file not found'; });
+  box.append(btn, time, seek, vol, audio); draw();
+  return box;
 }
 
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
@@ -3338,8 +3458,8 @@ function renderLibrary() {
           const p = entries[0].params || {};
           let html = '<div class="lib-detail">';
           const rows = [
-            ['Prompt', p.prompt], ['Tags', getActiveTagString()],
-            ['Duration', p.audio_duration + 's'], ['BPM', p.bpm || 'auto'],
+            ['Prompt', p.prompt], ['Tags', ((entries[0].ui || {}).tags || []).join(', ')],
+            ['Duration', p.audio_duration ? p.audio_duration + 's' : 'auto'], ['BPM', p.bpm || 'auto'],
             ['Seed', p.seed], ['Steps', p.inference_steps],
             ['Guidance', p.guidance_scale], ['Batch', p.batch_size],
             ['Format', p.audio_format], ['Task', p.task_type],
@@ -3371,13 +3491,14 @@ function renderLibrary() {
     // Expand on click to show audio
     let expanded = false;
     item.onclick = (e) => {
-      if (e.target.closest('.lib-star')) return;
-      if (expanded) { item.querySelectorAll('audio, .dl-btn').forEach(el => el.remove()); expanded = false; return; }
+      if (e.target.closest('.lib-star, .lib-detail, .lib-action-row, .player, .dl-btn')) return;
+      item.querySelectorAll('.lib-detail, .lib-action-row, .player, .dl-btn').forEach(el => el.remove());
+      if (expanded) { expanded = false; return; }
       // V8: Show params detail
       const p = entries[0].params || {};
       let detailHtml = '<div class="lib-detail">';
-      [['Prompt', p.prompt], ['Tags', p.tags], ['Duration', (p.audio_duration||'')+'s'], ['BPM', p.bpm||'auto'],
-       ['Seed', p.seed], ['Steps', p.inference_steps], ['CFG', p.cfg_scale], ['Guidance', p.guidance_scale],
+      [['Prompt', p.prompt], ['Tags', ((entries[0].ui || {}).tags || []).join(', ')], ['Duration', p.audio_duration ? p.audio_duration+'s' : 'auto'], ['BPM', p.bpm||'auto'],
+       ['Seed', p.seed], ['Steps', p.inference_steps], ['LM CFG', p.lm_cfg_scale], ['Guidance', p.guidance_scale],
        ['Format', p.audio_format], ['Language', p.vocal_language], ['Key', p.key_scale], ['Gen Time', (entries[0].genTime||'?')+'s']
       ].forEach(([k,v]) => { if (v !== undefined && v !== '' && v !== null) detailHtml += '<div class="lib-detail-row"><span class="lib-detail-key">'+k+'</span><span class="lib-detail-val">'+esc(String(v)).slice(0,80)+'</span></div>'; });
       detailHtml += '</div>';
@@ -3393,13 +3514,23 @@ function renderLibrary() {
       reapplyBtn.className = 'lib-action-btn'; reapplyBtn.textContent = 'Reapply Settings';
       reapplyBtn.onclick = (ev) => {
         ev.stopPropagation();
-        if (p.prompt) $('promptArea').value = p.prompt;
-        if (p.lyrics) $('lyricsArea').value = p.lyrics;
-        if (p.bpm) $('bpm').value = p.bpm;
-        if (p.audio_duration) $('duration').value = p.audio_duration;
-        if (p.seed != null) $('seed').value = p.seed;
-        if (p.inference_steps) $('inferSteps').value = p.inference_steps;
-        if (p.guidance_scale) $('guidanceScale').value = p.guidance_scale;
+        // The sent prompt already contains the tags, so put each back where it came from
+        const ui = entries[0].ui;
+        const mode = ui ? ui.mode : 'text2music';
+        switchMode(mode);
+        activeTags = new Set(ui ? ui.tags : []);
+        saveTags(); renderAllTags();
+        promptEl().value = ui ? ui.prompt : (p.prompt || '');
+        lyricsEl().value = p.lyrics || '';
+        $('bpm').value = p.bpm || '';
+        $('duration').value = ui ? ui.duration : (p.audio_duration || '');
+        const put = (id, v) => { if (v !== undefined && v !== null && v !== '') $(id).value = v; };
+        put('seed', p.seed); put('inferSteps', p.inference_steps); put('guidanceScale', p.guidance_scale);
+        put('cfgScale', p.lm_cfg_scale); put('lmTemp', p.lm_temperature); put('lmTopP', p.lm_top_p);
+        put('batchSize', p.batch_size); put('audioFormat', p.audio_format); put('vocalLang', p.vocal_language);
+        $('keyScale').value = p.key_scale || ''; $('timeSig').value = ui ? ui.timeSig : (p.time_signature || '');
+        [['thinking', p.thinking], ['useFormat', p.use_format], ['cotCaption', p.use_cot_caption], ['cotLanguage', p.use_cot_language]]
+          .forEach(([id, v]) => { if (v !== undefined) $(id).checked = !!v; });
         saveAllSettings();
         showToast('Settings reapplied from library');
       };
@@ -3407,11 +3538,9 @@ function renderLibrary() {
       item.appendChild(actionRow);
       // Audio players with listened tracking
       entries.forEach(en => {
-        const audio = document.createElement('audio');
-        audio.controls = true; audio.preload = 'none'; audio.src = en.url;
-        audio.style.cssText = 'width:100%;height:32px;margin-top:6px';
-        audio.onplay = () => { markListened(en.id); item.classList.add('listened'); };
-        item.appendChild(audio);
+        const player = makePlayer(en.url, 'none');
+        player.querySelector('audio').addEventListener('play', () => { markListened(en.id); item.classList.add('listened'); });
+        item.appendChild(player);
         const dlBtn = document.createElement('button');
         dlBtn.className = 'dl-btn'; dlBtn.textContent = '↓ Track ' + en.trackNum;
         dlBtn.setAttribute('data-url', en.url); dlBtn.setAttribute('data-idx', en.trackNum);
@@ -3470,12 +3599,18 @@ $('themeSwatches').addEventListener('click', e => {
 
 function loadTheme() {
   const name = localStorage.getItem(LS('theme'));
-  if (name && THEMES[name]) applyTheme(name);
-  // Restore custom BYOB theme if saved
+  // Custom theme first, so it can be applied if it was the one in use
   const custom = localStorage.getItem(LS('byobTheme'));
   if (custom) {
-    try { THEMES['byob-custom'] = JSON.parse(custom); } catch {}
+    try { THEMES['byob-custom'] = JSON.parse(custom); paintByobSwatch(); } catch {}
   }
+  if (name && THEMES[name]) applyTheme(name);
+}
+
+function paintByobSwatch() {
+  const t = THEMES['byob-custom'], swatch = document.querySelector('.byob-swatch');
+  swatch.style.setProperty('background', 'linear-gradient(135deg,' + t.bg + ',' + t.accent + '80)', 'important');
+  swatch.style.setProperty('border-color', t.accent, 'important');
 }
 
 function toggleByobTheme() {
@@ -3495,12 +3630,8 @@ function applyByobTheme() {
     }
     THEMES['byob-custom'] = { rain: t.rain, accent: t.accent, bg: t.bg };
     localStorage.setItem(LS('byobTheme'), JSON.stringify(THEMES['byob-custom']));
-    applyTheme('byob-custom');
-    // Update the + swatch to show the custom colors
-    const swatch = document.querySelector('.byob-swatch');
-    swatch.style.background = 'linear-gradient(135deg,' + t.bg + ',' + t.accent + '30) !important';
-    swatch.style.borderColor = t.accent;
-    swatch.dataset.theme = 'byob-custom';
+    applyTheme('byob-custom'); if (colorMode === 'light') setColorMode('dark');
+    paintByobSwatch();
     showToast('Custom theme applied');
     $('byobThemePanel').classList.remove('open');
   } catch (e) {
@@ -3665,7 +3796,7 @@ function toggleRain() {
 function setBgType(type) {
   bgType = type;
   // Update button states
-  document.querySelectorAll('.bg-type-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('[id^="bgBtn-"]').forEach(b => b.classList.remove('active'));
   $('bgBtn-' + type).classList.add('active');
   // Swap label text
   const labels = { constellation: 'Neural Net', matrix: 'Matrix Rain' };

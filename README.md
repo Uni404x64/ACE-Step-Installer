@@ -87,10 +87,10 @@ A desktop shortcut is created on both platforms. Or launch manually:
 - **Proximity panel system** -- Four slide-out panels (Library, Settings, Customize, Output) that peek on mouse proximity and pin on click
 - **Workspace push logic** -- Pinned panels shift the center workspace to avoid overlap
 - **Dual animated backgrounds** -- Neural Net constellation and Matrix Rain, independently configurable
-- **Full theme engine** -- 10 built-in presets + BYOB custom themes via any AI
+- **Full theme engine** -- 9 built-in presets + BYOB custom themes via any AI
 
 ### Generation
-- **Multi-mode generation** -- Text-to-Music, Repaint (inpainting with waveform region selection), Cover, and Extend
+- **Multi-mode generation** -- Text-to-Music, Repaint (pick a region on the waveform and preview it), Cover, and Extend (adds as many seconds as you set in Duration)
 - **Tag cloud system** -- Foldable categories, right-click context menus for move/delete/favorite, custom categories and tags
 - **BYOB (Bring Your Own Bot)** -- Copy a structured prompt, paste it into any AI (Claude, GPT, Gemini, Grok, local models), get back a JSON config that auto-populates all generation parameters
 - **Auto-play toggle** -- Control whether new generations auto-play or wait for manual playback
@@ -98,7 +98,7 @@ A desktop shortcut is created on both platforms. Or launch manually:
 
 ### Settings & Control
 - **Full parameter access** -- Duration, BPM, Seed, Infer Steps, Guidance Scale, LM CFG Scale, LM Temperature, LM Top-P, Audio Format, Language, Key, Time Signature
-- **Dice randomization buttons** -- One-click randomize on Seed, Duration, BPM
+- **Dice randomization buttons** -- One click sets Seed to random, or Duration, BPM, Key and Time Signature back to auto
 - **Scroll wheel adjustment** -- Mouse wheel on any number input. Hold Shift for 10x step size.
 - **Ctrl+Enter to generate** -- Keyboard-first workflow support
 
