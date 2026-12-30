@@ -301,30 +301,23 @@ input[type=number]::-webkit-inner-spin-button { opacity: 0.3; }
   margin-bottom: 18px; letter-spacing: 0.02em;
 }
 
-/* Tag cloud */
-.tag-section {
-  margin-bottom: 14px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 4px;
+/* Tag menu */
+.tag-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.tag-tab {
+  padding: 4px 9px; border-radius: var(--radius-sm);
+  background: transparent; border: 1px solid transparent;
+  color: var(--text3); font-family: 'Chakra Petch', sans-serif;
+  font-size: 0.72rem; font-weight: 500; cursor: pointer; text-shadow: none;
 }
-.tag-cat-header {
-  display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
-}
-.tag-section-title {
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 0.68rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--text3);
-}
-.tag-cat-add {
-  width: 18px; height: 18px; border-radius: 50%;
-  background: transparent; border: 1px dashed var(--input-border);
-  color: var(--text3); font-size: 12px; cursor: pointer;
-  display: grid; place-items: center; transition: all 0.2s;
-  text-shadow: none; padding: 0; line-height: 1;
-}
-.tag-cat-add:hover { border-color: var(--accent-dim); color: var(--accent); }
+.tag-tab:hover { color: var(--text2); border-color: var(--panel-border); }
+.tag-tab.active { color: var(--accent); border-color: var(--accent-dim); }
+.tag-list { height: 150px; overflow-y: auto; align-content: flex-start; }
+.tag-empty { font-size: 0.75rem; color: var(--text3); }
+/* Picked tags, shown above the description. Takes no room when nothing is picked */
+.tag-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; max-height: 58px; overflow-y: auto; }
+.tag-strip:empty { display: none; }
+.tag-strip .tag { padding: 2px 9px; font-size: 0.7rem; }
+.tag-strip .tag::after { content: ' ✕'; opacity: 0.6; }
 .tag-cloud {
   display: flex; flex-wrap: wrap; gap: 5px;
   margin-bottom: 8px;
@@ -346,15 +339,6 @@ input[type=number]::-webkit-inner-spin-button { opacity: 0.3; }
   box-shadow: 0 0 10px rgba(0, 231, 255, 0.08);
 }
 .tag.fav::before { content: '★ '; color: var(--yellow); text-shadow: none; }
-.tag-add-cat {
-  padding: 6px 14px; border-radius: 20px;
-  font-size: 0.72rem; background: transparent;
-  border: 1px dashed var(--input-border);
-  color: var(--text3); cursor: pointer;
-  transition: all 0.2s; font-family: inherit;
-  text-shadow: none; margin-top: 4px;
-}
-.tag-add-cat:hover { border-color: var(--accent-dim); color: var(--accent); }
 
 /* ═══════════════════════════════════════════════════════════════
    TAG INPUT POPUP
@@ -989,19 +973,29 @@ input[type=range]::-webkit-slider-thumb {
 /* ═══════════════════════════════════════════════════════════════
    BYOB (Bring Your Own Bot)
    ═══════════════════════════════════════════════════════════════ */
-.byob-section {
-  display: none; margin-top: 14px;
-  padding: 14px 16px;
-  background: var(--surface);
+.float-menu {
+  position: fixed; z-index: 1500; display: none;
+  max-width: calc(100vw - 16px); max-height: calc(100vh - 48px); overflow-y: auto;
+  padding: 14px;
+  background: var(--surface2);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius);
-  animation: fadeUp 0.2s ease-out;
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
-.byob-section.open { display: block; }
-.byob-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 10px;
+.float-menu.show { display: block; animation: fadeUp 0.15s ease-out; }
+body.light-mode .float-menu, body.light-mode .ctx-menu, body.light-mode .confirm-box { box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+#tagMenu { width: 360px; }
+#byobMenu { width: 270px; }
+.float-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.float-link {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-family: inherit; font-size: 0.72rem; text-shadow: none; padding: 2px 0;
 }
+.float-link:hover { color: var(--accent); }
+.byob-check { display: flex; align-items: center; gap: 7px; margin: -2px 0 12px 2px; font-size: 0.74rem; color: var(--text2); cursor: pointer; }
+.byob-check input { accent-color: var(--accent); }
 .byob-title {
   font-family: 'Chakra Petch', sans-serif;
   font-size: 0.82rem; font-weight: 600;
@@ -1009,14 +1003,11 @@ input[type=range]::-webkit-slider-thumb {
   text-shadow: var(--shadow-heading);
 }
 .byob-subtitle {
-  font-size: 0.7rem; color: var(--text3);
-  margin-bottom: 12px; line-height: 1.5;
-}
-.byob-row {
-  display: flex; gap: 8px; margin-bottom: 10px;
+  font-size: 0.74rem; color: var(--text2);
+  margin: 4px 0 12px; line-height: 1.5;
 }
 .byob-copy-btn {
-  flex: 1; padding: 10px 16px;
+  display: block; width: 100%; margin-bottom: 8px; padding: 9px 12px;
   background: rgba(65, 0, 255, 0.12);
   border: 1px solid rgba(65, 0, 255, 0.25);
   border-radius: var(--radius-sm);
@@ -1054,7 +1045,7 @@ input[type=range]::-webkit-slider-thumb {
 }
 .byob-paste::placeholder { color: var(--text3); }
 .byob-apply {
-  padding: 8px 20px;
+  width: 100%; padding: 9px 12px;
   background: linear-gradient(135deg, var(--accent), #00b8d4);
   border: none; border-radius: var(--radius-sm);
   color: #000; font-family: 'Chakra Petch', sans-serif;
@@ -1120,15 +1111,6 @@ input[type=range]::-webkit-slider-thumb {
 }
 .autoplay-row span { font-size: 0.75rem; color: var(--text2); }
 
-/* ═══ V8: FOLDABLE TAG CATEGORIES ═══ */
-.tag-cat-header { cursor: pointer; user-select: none; }
-.tag-cat-arrow {
-  display: inline-block; transition: transform 0.2s;
-  font-size: 10px; color: var(--text3); margin-right: 2px;
-}
-.tag-cat-header.collapsed .tag-cat-arrow { transform: rotate(-90deg); }
-.tag-cloud.collapsed { display: none; }
-
 /* ═══ V8: LIBRARY LISTENED GRAY-OUT ═══ */
 .lib-item.listened { opacity: 0.5; }
 .lib-item.listened:hover { opacity: 0.8; }
@@ -1177,14 +1159,9 @@ input[type=range]::-webkit-slider-thumb {
 }
 .lib-action-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
 
-/* ═══ V8: BYOB RESTORE BUTTON ═══ */
-.byob-restore-btn {
-  padding: 6px 12px; font-size: 0.72rem; font-family: inherit;
-  background: transparent; border: 1px solid var(--input-border);
-  color: var(--text3); border-radius: var(--radius-sm);
-  cursor: pointer; transition: all 0.15s; text-shadow: none;
-}
-.byob-restore-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+/* Flashbang: these two had dark backgrounds written straight in */
+body.light-mode .panel.pinned { background: rgba(255, 255, 255, 0.95); }
+body.light-mode #statusBar { background: rgba(255, 255, 255, 0.9); }
 
 </style>
 </head>
@@ -1529,9 +1506,8 @@ input[type=range]::-webkit-slider-thumb {
 
   <!-- ═══ MODE: Text to Music ═══ -->
   <div class="ws-mode active" id="mode-text2music">
-    <div class="tag-section" id="tagSection"></div>
-    <button class="tag-add-cat" onclick="showAddCategory()">+ Add Category</button>
-    <textarea id="promptArea" placeholder="Music description — style, vibe, feel... Tags above are prepended automatically."></textarea>
+    <div class="tag-strip"></div>
+    <textarea id="promptArea" placeholder="Music description — style, vibe, feel... Picked tags get added for you."></textarea>
     <textarea id="lyricsArea" placeholder="[Verse 1]&#10;Write your lyrics here...&#10;&#10;[Chorus]&#10;The chorus goes here...&#10;&#10;Leave empty for instrumental"></textarea>
   </div>
 
@@ -1580,7 +1556,7 @@ input[type=range]::-webkit-slider-thumb {
       <div class="dropzone-hint">The song to reinterpret in a new style</div>
     </div>
     <input type="file" id="coverFileInput" accept="audio/*" style="display:none" onchange="handleCoverFile(this.files[0])">
-    <div class="tag-section" id="tagSectionCover"></div>
+    <div class="tag-strip"></div>
     <textarea id="coverPrompt" placeholder="Describe the new style...&#10;e.g. 'jazz piano arrangement' or 'lo-fi hip-hop remix with vinyl crackle'"></textarea>
     <textarea id="coverLyrics" placeholder="New lyrics (optional — leave empty to keep original vocal melody)" style="min-height:60px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;margin-bottom:10px"></textarea>
   </div>
@@ -1593,7 +1569,6 @@ input[type=range]::-webkit-slider-thumb {
       <div class="dropzone-hint">Adds as many seconds as Duration in Settings</div>
     </div>
     <input type="file" id="extendFileInput" accept="audio/*" style="display:none" onchange="handleExtendFile(this.files[0])">
-    <div class="tag-section" id="tagSectionExtend"></div>
     <textarea id="extendPrompt" placeholder="Describe how to continue...&#10;e.g. 'build into an epic chorus' or 'fade out with ambient pads'"></textarea>
     <textarea id="extendLyrics" placeholder="Lyrics for the extended section (optional)" style="min-height:60px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;margin-bottom:10px"></textarea>
   </div>
@@ -1601,8 +1576,9 @@ input[type=range]::-webkit-slider-thumb {
   <div class="gen-row">
     <button id="genBtn" onclick="generate()">Generate Music</button>
     <button class="fmt-btn" id="cancelBtn" onclick="cancelGeneration()" style="display:none;border-color:var(--red-dim);color:var(--red)">✕ Cancel</button>
-    <button class="fmt-btn" onclick="formatInput()">✨ Format</button>
-    <button class="fmt-btn" onclick="toggleByob()" id="byobBtn" title="Bring Your Own Bot — use any AI to configure your generation">🍺 BYOB</button>
+    <button class="fmt-btn" onclick="toggleFloat('tagMenu', 'tagBtn')" id="tagBtn" title="Pick tags for genre, instruments, mood and vocals">🏷️ Tags</button>
+    <button class="fmt-btn" onclick="askFormat(event)">✨ Format</button>
+    <button class="fmt-btn" onclick="toggleFloat('byobMenu', 'byobBtn')" id="byobBtn" title="Bring Your Own Bot — use any AI to configure your generation">🍺 BYOB</button>
   </div>
 
   <div id="genTimer">
@@ -1615,23 +1591,33 @@ input[type=range]::-webkit-slider-thumb {
     <div class="timer-label" id="timerLabel">Generating...</div>
   </div>
 
-  <!-- BYOB Section -->
-  <div class="byob-section" id="byobSection">
-    <div class="byob-header">
-      <div class="byob-title">🍺 Bring Your Own Bot</div>
-    </div>
-    <div class="byob-subtitle">
-      Copy the prompt below → paste it into any AI (Claude, Gemini, GPT, Grok, local models — whatever you got) → describe the music you want → copy the JSON it gives you → paste it here → hit Apply. Your bot, your rules.
-    </div>
-    <div class="byob-row">
-      <button class="byob-copy-btn" id="byobCopyBtn" onclick="byobCopy()">📋 Copy AI Prompt</button>
-    </div>
-    <textarea class="byob-paste" id="byobPaste" placeholder='Paste the JSON from your AI here...&#10;&#10;Example:&#10;{&#10;  "prompt": "dark ambient synthwave...",&#10;  "lyrics": "[Verse 1]\\n...",&#10;  "bpm": 120&#10;}'></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;align-items:center">
-      <button class="byob-restore-btn" id="byobRestoreBtn" onclick="byobRestore()" style="display:none">Restore Last</button>
-      <button class="fmt-btn" onclick="toggleByob()" style="font-size:.75rem">Close</button>
-      <button class="byob-apply" id="byobApplyBtn" onclick="byobApply()">Apply Config</button>
-    </div>
+</div>
+
+<!-- Tag menu (opened by the Tags button) -->
+<div class="float-menu" id="tagMenu">
+  <div class="float-head">
+    <div class="byob-title">🏷️ Tags</div>
+    <button class="float-link" id="tagClear" onclick="clearTags()">Clear all</button>
+  </div>
+  <input type="text" id="tagSearch" placeholder="Find a tag, or type a new one" autocomplete="off" spellcheck="false">
+  <div class="tag-tabs" id="tagTabs"></div>
+  <div class="tag-cloud tag-list" id="tagList"></div>
+</div>
+
+<!-- BYOB menu (opened by the BYOB button) -->
+<div class="float-menu" id="byobMenu">
+  <div class="byob-title">🍺 Bring Your Own Bot</div>
+  <div class="byob-subtitle">Copy one of these into any AI. Copy what it gives back, then hit Apply.</div>
+  <button class="byob-copy-btn" onclick="byobCopy(this, true)" title="Your AI asks a few quick questions, then writes the song setup">🗺️ Adventure Mode</button>
+  <button class="byob-copy-btn" onclick="byobCopy(this, false)" title="You describe the song, your AI writes the setup">📋 Instruction Set</button>
+  <label class="byob-check"><input type="checkbox" id="byobInclude" checked> Include current settings</label>
+  <div id="byobPasteWrap" style="display:none">
+    <textarea class="byob-paste" id="byobPaste" placeholder="Your browser won't share the clipboard. Paste the AI's answer here, then hit Apply."></textarea>
+  </div>
+  <button class="byob-apply" id="byobApplyBtn" onclick="byobApply()">Apply</button>
+  <div id="byobAfter" style="display:none;justify-content:space-between;margin-top:8px">
+    <button class="float-link" onclick="byobUndo()">Undo</button>
+    <button class="float-link" onclick="byobRestore()">Apply last one again</button>
   </div>
 </div>
 
@@ -1667,7 +1653,6 @@ let autoPlayEnabled = false;
 let sessionGenCount = 0;
 let lastByobConfig = '';
 let listenedTracks = new Set();
-let collapsedCats = new Set();
 let nodeBrightness = 0.85;
 let nodeCountTarget = 50;
 let connectionDist  = 180;
@@ -1881,23 +1866,23 @@ requestAnimationFrame(bgLoop);
 const panelPins = new Set();
 const btnPins   = new Set();
 
-// For same-side push: when BL/BR open, TL/TR shrink their bottom to make room
+// Panels on the same side share one column. When the bottom one is pinned the top one sits
+// above it, and the bottom one always leaves room, so the top never gets squashed to nothing.
+const TOP_STRIP = 90; // px kept free for hovering the top panel
 function updateSidePush() {
-  ['l', 'r'].forEach(side => {
-    const topId = side === 'l' ? 'tl' : 'tr';
-    const botId = side === 'l' ? 'bl' : 'br';
-    const topPanel = $('panel-' + topId);
-    // Only compress top panel if bottom is actually pinned — not during a proximity peek
-    const botPinned = btnPins.has(botId) || panelPins.has(botId);
-    if (botPinned) {
-      const botPanel = $('panel-' + botId);
-      const botH = botPanel.offsetHeight;
-      topPanel.style.bottom = (96 + botH + 8) + 'px';
-    } else {
-      topPanel.style.bottom = '96px';
-    }
+  const column = window.innerHeight - 60 - 96;
+  [['tl', 'bl'], ['tr', 'br']].forEach(([topId, botId]) => {
+    const top = $('panel-' + topId), bot = $('panel-' + botId);
+    const pinned = id => btnPins.has(id) || panelPins.has(id);
+    const keep = pinned(topId) && pinned(botId) ? column * 0.45 : TOP_STRIP;
+    bot.style.maxHeight = Math.max(160, column - keep - 8) + 'px';
+    top.style.bottom = (pinned(botId) ? 96 + bot.offsetHeight + 8 : 96) + 'px';
   });
 }
+// Settings tabs and new songs change the bottom panels' height
+const sidePushWatch = new ResizeObserver(updateSidePush);
+sidePushWatch.observe($('panel-bl')); sidePushWatch.observe($('panel-br'));
+window.addEventListener('resize', () => { updateSidePush(); updateWorkspacePush(); });
 
 const PANEL_CLOSED = { tl: -340, tr: 360, bl: -360, br: 400 };
 const PANEL_SIDE   = { tl: 'left', tr: 'right', bl: 'left', br: 'right' };
@@ -2084,6 +2069,7 @@ function loadPanelState() {
         applyPanelRatio(id, 1);
       }
     });
+    updateWorkspacePush(); updateSidePush(); invalidateWsRect();
   } catch {}
 }
 
@@ -2100,6 +2086,7 @@ let wsRectCache = null;
 let wsRectDirty = true;
 function invalidateWsRect() { wsRectDirty = true; }
 window.addEventListener('resize', invalidateWsRect);
+$('workspace').addEventListener('transitionend', invalidateWsRect); // it slides when panels pin
 
 function getWsRect() {
   if (wsRectDirty || !wsRectCache) {
@@ -2145,7 +2132,11 @@ document.addEventListener('mousemove', e => {
 
 document.querySelectorAll('.corner-btn').forEach(btn => {
   const id = btn.id.replace('btn-', '');
-  btn.addEventListener('mouseenter', () => { mouseInsidePanel.add(id); });
+  btn.addEventListener('mouseenter', () => {
+    mouseInsidePanel.add(id);
+    // A quick move onto the button can skip the proximity zone, so peek here too
+    if (proximityEnabled && !btnPins.has(id) && !panelPins.has(id)) { lastProxRatio[id] = PROX_MAX; setTarget(id, PROX_MAX); }
+  });
   btn.addEventListener('mouseleave', () => { mouseInsidePanel.delete(id); });
 });
 
@@ -2214,13 +2205,50 @@ document.addEventListener('contextmenu', e => {
 function showConfirmAt(x, y, msg, onYes) {
   const popup = $('confirmPopup');
   $('confirmMsg').textContent = msg;
-  // Center the popup on cursor
-  popup.style.left = (x - 100) + 'px';
-  popup.style.top = (y - 30) + 'px';
   popup.classList.add('show');
+  // Center the popup on cursor, kept on screen
+  popup.style.left = Math.max(8, Math.min(x - 100, window.innerWidth - popup.offsetWidth - 8)) + 'px';
+  popup.style.top = Math.max(8, Math.min(y - 30, window.innerHeight - popup.offsetHeight - 36)) + 'px';
   $('confirmYes').onclick = () => { popup.classList.remove('show'); onYes(); };
   $('confirmNo').onclick = () => { popup.classList.remove('show'); };
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   FLOATING MENUS (Tags, BYOB) — open next to their button
+   ═══════════════════════════════════════════════════════════════ */
+let openFloat = null; // { menu, btn }
+function toggleFloat(menuId, btnId) {
+  const reopen = !openFloat || openFloat.menu.id !== menuId;
+  closeFloat();
+  if (!reopen) return;
+  openFloat = { menu: $(menuId), btn: $(btnId) };
+  openFloat.menu.classList.add('show');
+  openFloat.btn.classList.add('active');
+  placeFloat();
+  if (menuId === 'tagMenu') { $('tagSearch').value = ''; renderAllTags(); $('tagSearch').focus(); }
+}
+function closeFloat() {
+  if (!openFloat) return;
+  openFloat.menu.classList.remove('show');
+  openFloat.btn.classList.remove('active');
+  openFloat = null;
+}
+function placeFloat() {
+  if (!openFloat) return;
+  const b = openFloat.btn.getBoundingClientRect(), m = openFloat.menu;
+  const above = b.top - m.offsetHeight - 8;
+  const top = above >= 8 ? above : Math.min(b.bottom + 8, window.innerHeight - m.offsetHeight - 36);
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, Math.min(b.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8)) + 'px';
+}
+window.addEventListener('resize', placeFloat);
+$('workspace').addEventListener('scroll', placeFloat);
+$('workspace').addEventListener('transitionend', placeFloat);
+document.addEventListener('mousedown', e => {
+  if (!openFloat || openFloat.menu.contains(e.target) || openFloat.btn.contains(e.target)) return;
+  if (e.target.closest('.ctx-menu, .popup-overlay, .confirm-popup')) return;
+  closeFloat();
+});
 
 /* ═══════════════════════════════════════════════════════════════
    TAG SYSTEM — OVERHAULED
@@ -2255,81 +2283,109 @@ function saveTags() {
   localStorage.setItem(LS('favTags'), JSON.stringify([...favTags]));
 }
 
+const FAV_TAB = '★';
+let tagTab = localStorage.getItem(LS('tagTab')) || '';
+
+function toggleTag(tag) {
+  if (activeTags.has(tag)) activeTags.delete(tag); else activeTags.add(tag);
+  saveTags(); renderAllTags();
+}
+function clearTags() { activeTags.clear(); saveTags(); renderAllTags(); }
+
 function renderAllTags() {
-  const section = $('tagSection');
-  section.innerHTML = '';
-  Object.entries(tagData).forEach(([cat, tags]) => {
-    // Category header with + button
-    const header = document.createElement('div');
-    header.className = 'tag-cat-header';
-    const folded = collapsedCats.has(cat);
-    if (folded) header.classList.add('collapsed');
-    header.innerHTML = '<span class="tag-cat-arrow">▼</span><div class="tag-section-title">' + esc(cat) + ' (' + tags.length + ')</div>';
-    header.onclick = () => toggleCatFold(cat);
-    const addBtn = document.createElement('button');
-    addBtn.className = 'tag-cat-add';
-    addBtn.textContent = '+';
-    addBtn.title = 'Add tag to ' + cat;
-    addBtn.onclick = e => { e.stopPropagation(); showAddTagTo(cat); };
-    header.appendChild(addBtn);
-    section.appendChild(header);
-
-    // Tag cloud
-    const cloud = document.createElement('div');
-    cloud.className = 'tag-cloud' + (folded ? ' collapsed' : '');
-    tags.forEach(tag => {
+  // Picked tags above the description
+  document.querySelectorAll('.tag-strip').forEach(strip => {
+    strip.innerHTML = '';
+    activeTags.forEach(tag => {
       const el = document.createElement('span');
-      el.className = 'tag' + (activeTags.has(tag) ? ' active' : '') + (favTags.has(tag) ? ' fav' : '');
-      el.textContent = tag;
-      el.title = 'Click: toggle · Shift+click: favorite · Right-click: options';
-      el.onclick = e => {
-        if (e.shiftKey) {
-          if (favTags.has(tag)) favTags.delete(tag); else favTags.add(tag);
-          saveTags(); renderAllTags(); return;
-        }
-        if (activeTags.has(tag)) activeTags.delete(tag); else activeTags.add(tag);
-        el.classList.toggle('active');
-        saveTags();
-      };
-      el.oncontextmenu = e => {
-        e.preventDefault(); e.stopPropagation();
-        showCtxMenu(e.clientX, e.clientY, [
-          { icon: '⭐', label: favTags.has(tag) ? 'Unfavorite' : 'Favorite', action: () => { if (favTags.has(tag)) favTags.delete(tag); else favTags.add(tag); saveTags(); renderAllTags(); } },
-          { icon: '📁', label: 'Move to...', action: () => setTimeout(() => showCtxMenu(e.clientX, e.clientY,
-            Object.keys(tagData).filter(c => c !== cat).map(c => ({ icon: '📁', label: esc(c), action: () => {
-              tagData[cat] = tagData[cat].filter(t => t !== tag);
-              if (!tagData[c].includes(tag)) tagData[c].push(tag);
-              saveTags(); renderAllTags();
-            } }))), 0) },
-          { icon: '🗑', label: 'Remove tag', danger: true, action: () => { tagData[cat] = tagData[cat].filter(t => t !== tag); activeTags.delete(tag); favTags.delete(tag); saveTags(); renderAllTags(); } },
-        ]);
-      };
-      cloud.appendChild(el);
+      el.className = 'tag active'; el.textContent = tag; el.title = 'Click to remove';
+      el.onclick = () => toggleTag(tag);
+      strip.appendChild(el);
     });
-    section.appendChild(cloud);
   });
+  $('tagBtn').textContent = '🏷️ Tags' + (activeTags.size ? ' (' + activeTags.size + ')' : '');
+  $('tagClear').style.visibility = activeTags.size ? '' : 'hidden';
+
+  // Category tabs
+  const cats = Object.keys(tagData);
+  if (!cats.includes(tagTab) && !(tagTab === FAV_TAB && favTags.size)) tagTab = cats[0] || '';
+  const query = $('tagSearch').value.trim().toLowerCase();
+  const tabs = $('tagTabs');
+  tabs.innerHTML = '';
+  const addTab = (label, title, active, onclick) => {
+    const b = document.createElement('button');
+    b.className = 'tag-tab' + (active ? ' active' : ''); b.textContent = label; b.title = title; b.onclick = onclick;
+    tabs.appendChild(b);
+  };
+  const pick = name => () => { tagTab = name; localStorage.setItem(LS('tagTab'), name); $('tagSearch').value = ''; renderAllTags(); };
+  if (favTags.size) addTab(FAV_TAB, 'Favorites', !query && tagTab === FAV_TAB, pick(FAV_TAB));
+  cats.forEach(c => addTab(c, c, !query && tagTab === c, pick(c)));
+  addTab('+', 'New category', false, showAddCategory);
+
+  // Tags: the open tab, or everything that matches the search
+  const list = $('tagList');
+  list.innerHTML = '';
+  const shown = [];
+  cats.forEach(cat => tagData[cat].forEach(tag => {
+    if (query ? tag.toLowerCase().includes(query) : tagTab === FAV_TAB ? favTags.has(tag) : cat === tagTab) shown.push([cat, tag]);
+  }));
+  shown.forEach(([cat, tag]) => list.appendChild(makeTag(cat, tag)));
+  const exists = cats.some(c => tagData[c].some(t => t.toLowerCase() === query));
+  if (query && !exists) {
+    const el = document.createElement('span');
+    el.className = 'tag'; el.textContent = '+ Add "' + query + '" to ' + newTagHome();
+    el.onclick = () => addTypedTag(query);
+    list.appendChild(el);
+  } else if (!shown.length) {
+    list.innerHTML = '<span class="tag-empty">No tags here yet. Type one above to add it.</span>';
+  }
 }
 
-function showAddTagTo(category) {
-  showPopup('Add to ' + category, 'Tag name...', 'Add', val => {
-    const t = val.toLowerCase();
-    if (!tagData[category]) tagData[category] = [];
-    if (!tagData[category].includes(t)) {
-      tagData[category].push(t);
-      saveTags();
-      renderAllTags();
-    }
-  });
+function makeTag(cat, tag) {
+  const el = document.createElement('span');
+  el.className = 'tag' + (activeTags.has(tag) ? ' active' : '') + (favTags.has(tag) ? ' fav' : '');
+  el.textContent = tag;
+  el.title = 'Click: pick · Shift+click: favorite · Right-click: options';
+  const toggleFav = () => { if (favTags.has(tag)) favTags.delete(tag); else favTags.add(tag); saveTags(); renderAllTags(); };
+  el.onclick = e => e.shiftKey ? toggleFav() : toggleTag(tag);
+  el.oncontextmenu = e => {
+    e.preventDefault(); e.stopPropagation();
+    showCtxMenu(e.clientX, e.clientY, [
+      { icon: '⭐', label: favTags.has(tag) ? 'Unfavorite' : 'Favorite', action: toggleFav },
+      { icon: '📁', label: 'Move to...', action: () => setTimeout(() => showCtxMenu(e.clientX, e.clientY,
+        Object.keys(tagData).filter(c => c !== cat).map(c => ({ icon: '📁', label: esc(c), action: () => {
+          tagData[cat] = tagData[cat].filter(t => t !== tag);
+          if (!tagData[c].includes(tag)) tagData[c].push(tag);
+          saveTags(); renderAllTags();
+        } }))), 0) },
+      { icon: '🗑', label: 'Remove tag', danger: true, action: () => { tagData[cat] = tagData[cat].filter(t => t !== tag); activeTags.delete(tag); favTags.delete(tag); saveTags(); renderAllTags(); } },
+    ]);
+  };
+  return el;
 }
+
+// New tags go in the open category, and get picked right away
+const newTagHome = () => tagData[tagTab] ? tagTab : (Object.keys(tagData)[0] || 'My tags');
+function addTypedTag(tag) {
+  const home = newTagHome();
+  (tagData[home] = tagData[home] || []).push(tag);
+  activeTags.add(tag);
+  $('tagSearch').value = '';
+  saveTags(); renderAllTags(); $('tagSearch').focus();
+}
+$('tagSearch').addEventListener('input', renderAllTags);
+$('tagSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return;
+  const first = $('tagSearch').value.trim() && $('tagList').querySelector('.tag');
+  if (first) { first.click(); $('tagSearch').value = ''; renderAllTags(); }
+});
 
 function showAddCategory() {
   showPopup('New Category', 'Category name...', 'Create', val => {
     const name = val.charAt(0).toUpperCase() + val.slice(1);
-    if (!tagData[name]) {
-      tagData[name] = [];
-      saveTags();
-      renderAllTags();
-    }
+    if (!tagData[name]) tagData[name] = [];
+    tagTab = name;
+    saveTags(); renderAllTags();
   });
 }
 
@@ -2423,6 +2479,13 @@ async function loadRandom() {
   } catch (err) { setStatus('Failed: ' + err.message, 'err'); }
 }
 
+// Format rewrites both boxes, so ask first if there is anything to lose
+function askFormat(e) {
+  if (!promptEl().value.trim() && !lyricsEl().value.trim()) { formatInput(); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  showConfirmAt(e.clientX || r.left, e.clientY || r.top, 'Format replaces your description and lyrics. Do it?', formatInput);
+}
+
 async function formatInput() {
   setStatus('Formatting via LLM...');
   try {
@@ -2460,33 +2523,8 @@ function showToast(msg, type) {
 /* ═══════════════════════════════════════════════════════════════
    BYOB — Bring Your Own Bot
    ═══════════════════════════════════════════════════════════════ */
-function toggleByob() {
-  $('byobSection').classList.toggle('open');
-  $('byobBtn').classList.toggle('active');
-}
-
-function byobCopy() {
-  // Build current settings snapshot
-  const current = {
-    prompt: promptEl().value || '(empty)',
-    lyrics: lyricsEl().value || '(empty)',
-    active_tags: getActiveTagString() || '(none selected)',
-    bpm: $('bpm').value || 'auto',
-    duration: $('duration').value || '60',
-    seed: $('seed').value || '-1',
-    inference_steps: $('inferSteps').value || '8',
-    guidance_scale: $('guidanceScale').value || '7.0',
-    batch_size: $('batchSize').value || '1',
-    audio_format: $('audioFormat').value || 'mp3',
-    task_type: currentMode,
-    vocal_language: $('vocalLang').value || 'en',
-    key_scale: $('keyScale').value || '',
-    time_signature: $('timeSig').value || '',
-  };
-
-  const prompt = `You are configuring an AI music generation model called ACE-Step 1.5. The user will describe what kind of music they want. Your job is to output ONLY a JSON code block that configures the generation parameters. No explanation, no preamble — just the JSON in a code block.
-
-PARAMETER REFERENCE:
+const BYOB_START = 'You are configuring ACE-Step 1.5, an AI music generator.'; // also how Apply spots its own prompt
+const BYOB_FIELDS = `PARAMETER REFERENCE:
 - prompt (string): Music description — genre, style, instruments, vibe. This is the main creative input. Be detailed and specific.
 - lyrics (string): Song lyrics with section markers like [Verse 1], [Chorus], [Bridge]. Use \\n for line breaks. Leave as "" for instrumental.
 - tags (string): Comma-separated tags that get prepended to the prompt. Genre, instrument, mood descriptors.
@@ -2500,11 +2538,49 @@ PARAMETER REFERENCE:
 - task_type (string): "text2music" (default), "cover", "repaint", "extend" (the last three need a track the user uploads)
 - vocal_language (string): "en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "unknown" (auto)
 - key_scale (string): Musical key, e.g. "C major", "A minor", "F# diminished"
-- time_signature (string): e.g. "4/4", "3/4", "6/8"
+- time_signature (string): e.g. "4/4", "3/4", "6/8"`;
 
+function byobPrompt(adventure) {
+  if (adventure) return `${BYOB_START} The person you are talking to would rather answer a few quick questions than write anything technical.
+
+FIRST, ask all of these in one message, with numbered choices so they can answer something like "3, 2, 1, 2". Let them type their own answer to any of them:
+1. Style: hip-hop or trap, rock or metal, electronic or synthwave, lo-fi or chill, cinematic or ambient, pop or R&B, surprise me
+2. Vocals: none, female lead, male lead, duet or harmonies, choir, rap or spoken word
+3. Energy: chaotic and fast, driving, laid back, slow and emotional
+4. Length: short (30-60 seconds), normal (1-2 minutes), long (2-4 minutes)
+5. What is it about? A sentence, a story, a joke, or "you decide"
+
+Then wait for their answers.
+
+ONCE THEY ANSWER, reply with ONLY a JSON code block that sets up the song. Fill in anything they skipped with your best guess. Always include: prompt, lyrics, tags, bpm, audio_duration, vocal_language. Write full original lyrics with section markers unless they want no vocals. Leave the other fields out unless they asked for something specific.
+
+${BYOB_FIELDS}
+
+Ask the questions now.`;
+
+  const current = {
+    prompt: promptEl().value || '(empty)',
+    lyrics: lyricsEl().value || '(empty)',
+    active_tags: getActiveTagString() || '(none selected)',
+    bpm: $('bpm').value || 'auto',
+    duration: $('duration').value || 'auto',
+    seed: $('seed').value || '-1',
+    inference_steps: $('inferSteps').value || '8',
+    guidance_scale: $('guidanceScale').value || '7.0',
+    batch_size: $('batchSize').value || '1',
+    audio_format: $('audioFormat').value || 'mp3',
+    task_type: currentMode,
+    vocal_language: $('vocalLang').value || 'en',
+    key_scale: $('keyScale').value || '',
+    time_signature: $('timeSig').value || '',
+  };
+  return `${BYOB_START} The user will describe what kind of music they want. Your job is to output ONLY a JSON code block that configures the generation parameters. No explanation, no preamble — just the JSON in a code block.
+
+${BYOB_FIELDS}
+${$('byobInclude').checked ? `
 CURRENT SETTINGS (user's starting point):
 ${JSON.stringify(current, null, 2)}
-
+` : ''}
 RULES:
 1. Output ONLY a JSON code block. Nothing else.
 2. Always include: prompt, lyrics, tags, bpm, audio_duration, inference_steps, guidance_scale, audio_format, vocal_language
@@ -2514,27 +2590,58 @@ RULES:
 6. Think about what parameters complement the described music style
 
 The user will now describe what they want:`;
-
-  navigator.clipboard.writeText(prompt).then(() => {
-    // UNMISSABLE feedback
-    const btn = $('byobCopyBtn');
-    const orig = btn.textContent;
-    btn.textContent = '✅ COPIED TO CLIPBOARD';
-    btn.classList.add('copied');
-    showToast('📋 Copied to clipboard! Go paste this into your AI.', 'ok');
-
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.classList.remove('copied');
-    }, 3000);
-  }).catch(() => {
-    showToast('❌ Clipboard failed — try manually selecting and copying', 'error');
-  });
 }
 
-function byobApply() {
-  const raw = $('byobPaste').value.trim();
-  if (!raw) { showToast('❌ Paste the JSON from your AI first', 'error'); return; }
+// The clipboard API only exists on this computer or https, so keep the old way as a backup
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const t = document.createElement('textarea');
+  t.value = text; t.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  t.remove(); return ok;
+}
+
+async function byobCopy(btn, adventure) {
+  if (btn.classList.contains('copied')) return;
+  if (!await copyText(byobPrompt(adventure))) { showToast('❌ Your browser blocked the copy', 'error'); return; }
+  const orig = btn.textContent;
+  btn.textContent = '✅ Copied'; btn.classList.add('copied');
+  showToast('📋 Copied! Go paste this into your AI.', 'ok');
+  setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 3000);
+}
+
+// Straight from the clipboard. The paste box only shows up if the browser says no.
+async function byobApply() {
+  let raw = $('byobPaste').value.trim();
+  if (!raw) {
+    try { raw = (await navigator.clipboard.readText()).trim(); }
+    catch {
+      $('byobPasteWrap').style.display = ''; placeFloat(); $('byobPaste').focus();
+      showToast("Your browser won't share the clipboard. Paste it in the box.", 'error');
+      return;
+    }
+  }
+  byobApplyText(raw);
+}
+
+// Everything BYOB can change, so Undo can put it back
+let byobBefore = null;
+const BYOB_BOXES = ['promptArea', 'lyricsArea', 'repaintPrompt', 'repaintLyrics', 'coverPrompt', 'coverLyrics', 'extendPrompt', 'extendLyrics',
+  'bpm', 'duration', 'seed', 'inferSteps', 'guidanceScale', 'batchSize', 'audioFormat', 'vocalLang', 'keyScale', 'timeSig'];
+function byobUndo() {
+  if (!byobBefore) return;
+  Object.entries(byobBefore.boxes).forEach(([id, v]) => { $(id).value = v; });
+  activeTags = new Set(byobBefore.tags);
+  saveTags(); renderAllTags(); switchMode(byobBefore.mode); saveAllSettings();
+  byobBefore = null;
+  showToast('Back to what you had', 'ok');
+  closeFloat();
+}
+
+function byobApplyText(raw) {
+  if (!raw) { showToast("❌ Clipboard is empty. Copy your AI's answer first.", 'error'); return; }
+  if (raw.startsWith(BYOB_START)) { showToast("That's still the prompt for your AI. Copy its answer, then hit Apply.", 'error'); return; }
 
   let config;
   try {
@@ -2544,6 +2651,7 @@ function byobApply() {
     const a = cleaned.indexOf('{'), z = cleaned.lastIndexOf('}');
     if (a >= 0 && z > a) cleaned = cleaned.slice(a, z + 1);
     config = JSON.parse(cleaned);
+    if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('not settings');
   } catch (e) {
     // V8: Track attempts for progressive humor
     if (!window._byobAttempts) window._byobAttempts = 0;
@@ -2551,10 +2659,12 @@ function byobApply() {
     if (window._byobAttempts >= 3) {
       showToast('Bro. Your AI is broken. Go slap it or get a different one.', 'error');
     } else {
-      showToast('❌ Invalid JSON — make sure you copied the full code block', 'error');
+      showToast("❌ That's not a song setup. Copy the whole code block from your AI.", 'error');
     }
     return;
   }
+
+  const before = { mode: currentMode, tags: [...activeTags], boxes: Object.fromEntries(BYOB_BOXES.map(id => [id, $(id).value])) };
 
   // Apply each field
   let applied = 0;
@@ -2590,20 +2700,16 @@ function byobApply() {
   if (config.prompt) { promptEl().value = config.prompt; applied++; }
   if (config.lyrics != null) { lyricsEl().value = config.lyrics; applied++; }
 
+  if (!applied) { showToast('❌ No song settings in that', 'error'); return; }
+
   window._byobAttempts = 0;
   saveAllSettings();
   showToast('✅ Applied ' + applied + ' settings from your AI!', 'ok');
 
-  // V8: Save last config for restore + clear textarea
-  lastByobConfig = raw;
-  $('byobPaste').value = '';
-  $('byobRestoreBtn').style.display = '';
-
-  // Close BYOB section
-  setTimeout(() => {
-    $('byobSection').classList.remove('open');
-    $('byobBtn').classList.remove('active');
-  }, 1000);
+  lastByobConfig = raw; byobBefore = before;
+  $('byobPaste').value = ''; $('byobPasteWrap').style.display = 'none';
+  $('byobAfter').style.display = 'flex';
+  closeFloat();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2626,6 +2732,10 @@ function switchMode(mode) {
   document.querySelectorAll('.ws-mode').forEach(s => {
     s.classList.toggle('active', s.id === 'mode-' + mode);
   });
+
+  // Only these two send tags
+  $('tagBtn').style.display = mode === 'text2music' || mode === 'cover' ? '' : 'none';
+  if (openFloat && openFloat.menu.id === 'tagMenu') closeFloat();
 
   // Sync hidden taskType select for API compatibility
   const taskMap = { text2music: 'text2music', repaint: 'repaint', cover: 'cover', extend: 'complete' };
@@ -3585,8 +3695,10 @@ function applyTheme(name) {
   document.documentElement.style.setProperty('--accent', t.accent);
   document.documentElement.style.setProperty('--accent-dim', t.accent + '4d');
   document.documentElement.style.setProperty('--accent-glow', t.accent + '14');
-  document.documentElement.style.setProperty('--bg', t.bg);
-  document.body.style.background = t.bg;
+  if (colorMode !== 'light') { // the dark background waits until Flashbang is off
+    document.documentElement.style.setProperty('--bg', t.bg);
+    document.body.style.background = t.bg;
+  }
   document.querySelectorAll('.theme-swatch').forEach(s => s.classList.toggle('active', s.dataset.theme === name));
   localStorage.setItem(LS('theme'), name);
 }
@@ -3654,7 +3766,7 @@ Rules: bg must be very dark (#000-#1a range). rain and accent should complement 
 function updatePanelOpacity(v) {
   const alpha = (v / 100).toFixed(2);
   // Use custom panel color if set, otherwise default
-  const panelHex = localStorage.getItem(LS('cpPanel')) || '#080a12';
+  const panelHex = colorMode === 'light' ? '#ffffff' : localStorage.getItem(LS('cp_panel')) || '#080a12';
   const r = parseInt(panelHex.slice(1,3),16), g = parseInt(panelHex.slice(3,5),16), b = parseInt(panelHex.slice(5,7),16);
   document.documentElement.style.setProperty('--panel', `rgba(${r}, ${g}, ${b}, ${alpha})`);
   $('panelOpVal').textContent = v + '%';
@@ -3726,8 +3838,8 @@ function resetCustomColors() {
   Object.entries(COLOR_DEFAULTS).forEach(([key, hex]) => {
     localStorage.removeItem(LS('cp_' + key));
     $('cp' + key.charAt(0).toUpperCase() + key.slice(1)).value = hex;
-    applyCustomColor(key, hex);
   });
+  setColorMode(colorMode);
   showToast('Colors reset to defaults');
 }
 
@@ -3745,6 +3857,21 @@ function loadCustomColors() {
    DARK / LIGHT MODE
    ═══════════════════════════════════════════════════════════════ */
 let colorMode = 'dark';
+const LIGHT_COLORS = {
+  '--bg': '#f0f0f0',
+  '--panel': 'rgba(255, 255, 255, 0.85)',
+  '--surface': 'rgba(240, 240, 245, 0.9)',
+  '--surface2': 'rgba(235, 235, 242, 0.95)',
+  '--input-bg': 'rgba(255, 255, 255, 0.8)',
+  '--input-border': 'rgba(0, 0, 0, 0.12)',
+  '--text': '#1a1a2e',
+  '--text2': '#4a4a6a',
+  '--text3': '#8a8aa0',
+  '--panel-border': 'rgba(0, 0, 0, 0.08)',
+  '--panel-border-hover': 'rgba(0, 0, 0, 0.18)',
+  '--shadow-text': 'none',
+  '--shadow-heading': 'none',
+};
 
 function setColorMode(mode) {
   colorMode = mode;
@@ -3752,34 +3879,19 @@ function setColorMode(mode) {
   document.querySelectorAll('[id^="modeBtn-"]').forEach(b => b.classList.remove('active'));
   $('modeBtn-' + mode).classList.add('active');
 
+  // Start clean both ways, so nothing from the other mode is left behind
+  Object.keys(LIGHT_COLORS).forEach(name => root.style.removeProperty(name));
+  document.body.classList.toggle('light-mode', mode === 'light');
+
   if (mode === 'light') {
     // Flashbang mode — you asked for it
-    document.body.classList.add('light-mode');
-    root.style.setProperty('--bg', '#f0f0f0');
-    root.style.setProperty('--panel', 'rgba(255, 255, 255, 0.85)');
-    root.style.setProperty('--surface', 'rgba(240, 240, 245, 0.9)');
-    root.style.setProperty('--surface2', 'rgba(235, 235, 242, 0.95)');
-    root.style.setProperty('--input-bg', 'rgba(255, 255, 255, 0.8)');
-    root.style.setProperty('--input-border', 'rgba(0, 0, 0, 0.12)');
-    root.style.setProperty('--text', '#1a1a2e');
-    root.style.setProperty('--text2', '#4a4a6a');
-    root.style.setProperty('--text3', '#8a8aa0');
-    root.style.setProperty('--panel-border', 'rgba(0, 0, 0, 0.08)');
-    root.style.setProperty('--panel-border-hover', 'rgba(0, 0, 0, 0.18)');
-    root.style.setProperty('--shadow-text', 'none');
-    root.style.setProperty('--shadow-heading', 'none');
-    document.body.style.background = '#f0f0f0';
+    Object.entries(LIGHT_COLORS).forEach(([name, value]) => root.style.setProperty(name, value));
+    document.body.style.background = LIGHT_COLORS['--bg'];
   } else {
     // Dark — restore theme + custom colors
-    document.body.classList.remove('light-mode');
-    root.style.removeProperty('--shadow-text');
-    root.style.removeProperty('--shadow-heading');
-    const theme = localStorage.getItem(LS('theme'));
-    if (theme && THEMES[theme]) applyTheme(theme);
-    else applyTheme('midnight');
-    loadCustomColors();
-    // Re-apply panel opacity with custom color
+    applyTheme(THEMES[currentTheme] ? currentTheme : 'midnight');
     updatePanelOpacity($('panelOpacity').value);
+    loadCustomColors();
   }
   localStorage.setItem(LS('colorMode'), mode);
 }
@@ -3931,9 +4043,11 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (genState === 'idle' || genState === 'done' || genState === 'error') generate();
   }
-  // Escape closes BYOB
-  if (e.key === 'Escape' && $('byobSection').classList.contains('open')) {
-    toggleByob();
+  // Escape closes whatever is on top
+  if (e.key === 'Escape') {
+    if ($('confirmPopup').classList.contains('show')) $('confirmPopup').classList.remove('show');
+    else if ($('ctxMenu').classList.contains('show')) hideCtxMenu();
+    else if (!$('popupOverlay').classList.contains('show')) closeFloat();
   }
 });
 
@@ -3974,22 +4088,7 @@ function getTrashTalk() {
 /* ═══════════════════════════════════════════════════════════════
    V8: BYOB RESTORE LAST CONFIG
    ═══════════════════════════════════════════════════════════════ */
-function byobRestore() {
-  if (lastByobConfig) {
-    $('byobPaste').value = lastByobConfig;
-    showToast('Restored last BYOB config');
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   V8: TAG CATEGORY FOLDING
-   ═══════════════════════════════════════════════════════════════ */
-function toggleCatFold(cat) {
-  if (collapsedCats.has(cat)) collapsedCats.delete(cat);
-  else collapsedCats.add(cat);
-  localStorage.setItem(LS('collapsedCats'), JSON.stringify([...collapsedCats]));
-  renderAllTags();
-}
+function byobRestore() { byobApplyText(lastByobConfig); }
 
 /* ═══════════════════════════════════════════════════════════════
    V8: LIBRARY LISTENED TRACKING
@@ -3998,13 +4097,6 @@ function markListened(trackId) {
   listenedTracks.add(trackId);
   try { localStorage.setItem(LS('listened'), JSON.stringify([...listenedTracks])); } catch {}
 }
-function loadCollapsedCats() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(LS('collapsedCats')));
-    if (saved) collapsedCats = new Set(saved);
-  } catch {}
-}
-
 function loadListened() {
   try {
     const saved = JSON.parse(localStorage.getItem(LS('listened')));
@@ -4018,7 +4110,6 @@ function loadListened() {
 window.addEventListener('load', () => {
   loadAllSettings();
   initTagData();
-  loadCollapsedCats();
   renderAllTags();
   loadPanelState();
   loadTheme();

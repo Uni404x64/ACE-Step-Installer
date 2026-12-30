@@ -91,8 +91,8 @@ A desktop shortcut is created on both platforms. Or launch manually:
 
 ### Generation
 - **Multi-mode generation** -- Text-to-Music, Repaint (pick a region on the waveform and preview it), Cover, and Extend (adds as many seconds as you set in Duration)
-- **Tag cloud system** -- Foldable categories, right-click context menus for move/delete/favorite, custom categories and tags
-- **BYOB (Bring Your Own Bot)** -- Copy a structured prompt, paste it into any AI (Claude, GPT, Gemini, Grok, local models), get back a JSON config that auto-populates all generation parameters
+- **Tag menu** -- Pops out from its own button: category tabs, search, favorites, right-click to move/delete/favorite, custom categories and tags
+- **BYOB (Bring Your Own Bot)** -- Small pop-out menu. Copy a prompt into any AI (Claude, GPT, Gemini, Grok, local models), copy its answer, hit Apply. Adventure Mode has the AI ask you a few questions first; Instruction Set lets you just describe the song. Apply reads the clipboard, and Undo puts everything back
 - **Auto-play toggle** -- Control whether new generations auto-play or wait for manual playback
 - **Progressive trash talk** -- The Generate button develops strong opinions about your productivity over extended sessions
 
